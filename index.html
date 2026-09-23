@@ -1,7 +1,241 @@
-<!DOCTYPE html>
-<html>
-<body>
-  <h1>안녕하세요, 제 홈페이지입니다</h1>
-  <p>GitHub Pages로 만들었습니다!</p>
-</body>
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+      name="description"
+      content="영화관 콘셉트로 만든 개인 포트폴리오 홈페이지"
+    >
+    <title>MY CINEMA | Personal Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:opsz,wght@5..120,700;5..120,800&family=Pretendard:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">본문으로 바로 가기</a>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="첫 화면으로 이동">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>MY CINEMA</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="주요 메뉴">
+        <a href="#about">INTRO</a>
+        <a href="#activities">CREDITS</a>
+        <a href="#contact">CONTACT</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          class="icon-button"
+          id="theme-toggle"
+          type="button"
+          aria-label="밝은 테마로 전환"
+          title="테마 바꾸기"
+        >
+          <span aria-hidden="true">☼</span>
+        </button>
+        <button class="edit-button" id="open-editor" type="button">
+          프로필 편집
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-overlay"></div>
+        <div class="hero-content container">
+          <p class="eyebrow"><span class="dot"></span> NOW SHOWING · PERSONAL PORTFOLIO</p>
+          <p class="hero-kicker">A story in progress, directed by</p>
+          <h1 id="hero-title"><span data-profile="name">YOUR NAME</span></h1>
+          <p class="hero-copy" data-profile="tagline">
+            호기심을 장면으로, 경험을 다음 이야기로 연결하는 사람입니다.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-button" href="#activities">
+              <span>상영작 보기</span><span aria-hidden="true">↓</span>
+            </a>
+            <button class="text-button" id="hero-edit-button" type="button">
+              내 정보 입력하기 <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-footer container">
+          <p>FILM 01 · 2026</p>
+          <div class="hero-stats" aria-label="활동 요약">
+            <div><strong id="activity-count">3</strong><span>ACTIVITIES</span></div>
+            <div><strong>01</strong><span>PERSONAL STORY</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section container intro-section" id="about" aria-labelledby="about-title">
+        <div class="section-heading">
+          <p class="section-number">01 / INTRODUCTION</p>
+          <h2 id="about-title">이야기의 주인공을<br>소개합니다.</h2>
+        </div>
+
+        <div class="intro-layout">
+          <article class="about-card">
+            <p class="card-label">DIRECTOR'S NOTE</p>
+            <p class="about-copy" data-profile="intro">
+              새로운 사람과 아이디어를 만나며, 함께 성장하는 경험을 좋아합니다.
+              관찰한 문제를 더 좋은 장면으로 바꾸기 위해 오늘도 배우고 있습니다.
+            </p>
+            <div class="signature" data-profile="name">YOUR NAME</div>
+          </article>
+
+          <aside class="interest-card" aria-labelledby="interest-title">
+            <p class="card-label" id="interest-title">FAVORITE GENRES</p>
+            <ul class="interest-list">
+              <li><span>01</span> 물리와 전자기학</li>
+              <li><span>02</span> 데이터와 문제 해결</li>
+              <li><span>03</span> 협업과 새로운 배움</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section credits-section" id="activities" aria-labelledby="activities-title">
+        <div class="container">
+          <div class="section-heading section-heading-row">
+            <div>
+              <p class="section-number">02 / CREDITS</p>
+              <h2 id="activities-title">내가 만든<br>기억할 장면들.</h2>
+            </div>
+            <p class="section-description">
+              버튼을 눌러 활동명과 역할, 설명을 내 경험에 맞게 바꿔 보세요.
+            </p>
+          </div>
+
+          <div class="activity-grid" id="activity-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="section spotlight-section">
+        <div class="container spotlight-card">
+          <div class="spotlight-copy">
+            <p class="section-number">03 / NEXT SCENE</p>
+            <h2>다음 장면도<br>기대해 주세요.</h2>
+            <p>
+              이 페이지는 GitHub Pages에서 바로 작동하는 정적 홈페이지입니다.
+              복잡한 가입이나 유료 서비스 없이, 나만의 이야기를 계속 업데이트할 수 있어요.
+            </p>
+            <button class="secondary-button" id="spotlight-edit-button" type="button">
+              나의 다음 장면 쓰기
+            </button>
+          </div>
+          <div class="ticket" aria-label="개인 포트폴리오 입장권">
+            <p class="ticket-small">ADMIT ONE</p>
+            <p class="ticket-name" data-profile="name">YOUR NAME</p>
+            <p class="ticket-title">PERSONAL<br>PORTFOLIO</p>
+            <div class="ticket-bottom">
+              <span>SEAT 01</span>
+              <span>2026</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact-section" id="contact" aria-labelledby="contact-title">
+        <div class="container contact-layout">
+          <div>
+            <p class="section-number">04 / CONTACT</p>
+            <h2 id="contact-title">마음에 드는<br>이야기였다면.</h2>
+          </div>
+          <div class="contact-card">
+            <p>프로젝트와 배움의 이야기는 GitHub에서 편하게 이어 가요.</p>
+            <a id="email-link" href="mailto:hello@example.com" hidden>hello@example.com</a>
+            <div class="contact-actions">
+              <button class="copy-button" id="copy-email-button" type="button" hidden>
+                이메일 복사
+              </button>
+              <a id="github-link" href="https://github.com/" target="_blank" rel="noreferrer">
+                GitHub 보기 <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>© <span id="current-year"></span> <span data-profile="name">YOUR NAME</span>. ALL RIGHTS RESERVED.</p>
+        <a href="#top">BACK TO TOP ↑</a>
+      </div>
+    </footer>
+
+    <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-shell">
+        <div class="dialog-header">
+          <div>
+            <p class="section-number">EDIT MODE</p>
+            <h2 id="dialog-title">나만의 크레디트 입력</h2>
+          </div>
+          <button class="close-button" id="close-editor" type="button" aria-label="편집창 닫기">×</button>
+        </div>
+
+        <p class="dialog-intro">
+          저장을 누르면 이 브라우저에 바로 반영됩니다. 공개하기 전에는 아래 값을 채운 뒤 GitHub에 파일을 올리세요.
+        </p>
+
+        <form id="profile-form">
+          <div class="form-grid">
+            <label>
+              <span>이름</span>
+              <input id="profile-name" name="name" type="text" maxlength="40" required>
+            </label>
+            <label>
+              <span>공개용 이메일 (선택)</span>
+              <input id="profile-email" name="email" type="email" maxlength="80">
+            </label>
+          </div>
+
+          <label>
+            <span>한 줄 소개</span>
+            <input id="profile-tagline" name="tagline" type="text" maxlength="100" required>
+          </label>
+
+          <label>
+            <span>자기소개</span>
+            <textarea id="profile-intro" name="intro" rows="4" maxlength="350" required></textarea>
+          </label>
+
+          <label>
+            <span>GitHub 주소 (선택)</span>
+            <input id="profile-github" name="github" type="url" placeholder="https://github.com/아이디">
+          </label>
+
+          <div class="activity-editor">
+            <div class="activity-editor-heading">
+              <div>
+                <span class="field-label">활동 크레디트</span>
+                <p>활동을 추가하거나 삭제할 수 있습니다.</p>
+              </div>
+              <button class="add-activity-button" id="add-activity" type="button">+ 활동 추가</button>
+            </div>
+            <div id="activity-fields"></div>
+          </div>
+
+          <div class="form-actions">
+            <button class="reset-button" id="reset-profile" type="button">예시로 되돌리기</button>
+            <button class="save-button" type="submit">저장하고 페이지에 반영</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="profile-data.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
