@@ -8,7 +8,7 @@ window.CINEMA_PROFILE = {
   name: "DONGHEON LEE",
   tagline: "물리와 데이터로, 궁금한 현상을 더 선명한 질문으로 바꾸는 사람입니다.",
   intro: "새로운 현상을 관찰하고 그 안의 원리를 실험과 데이터로 이해하는 일을 좋아합니다. 물리와 데이터 과학을 넘나들며 더 좋은 질문과 해결책을 만들어 가고 있습니다.",
-  email: "",
+  email: "haru1dh@snu.ac.kr",
   github: "https://github.com/haru1dh",
   activities: [
     {
