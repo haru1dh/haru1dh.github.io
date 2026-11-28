@@ -3,9 +3,11 @@
  * Lengths/volumes exposed by the API: mm, mm², mm³. Thermal assembly: SI.
  * Flow is a conservative capacity/nearest-neighbour redistribution surrogate;
  * it does NOT solve Reynolds pressure, predict reaction force, trapped-air
- * compression, wetting, contact resistance, or non-Newtonian rheology.
+ * compression, wetting, pressure-dependent contact, or non-Newtonian rheology.
+ * Thermal columns may include a prescribed effective, area-specific contact
+ * resistance (the sum of both interfaces), supplied in cm² K/W.
  */
-export const MODEL_VERSION = 'capacity-fvm-1.0.0';
+export const MODEL_VERSION = 'capacity-fvm-1.1.0';
 const PATTERNS = ['chip-lines', 'cross', 'dots', 'serpentine'];
 const LABELS = {'chip-lines':'칩 집중 평행선',cross:'교차 도포',dots:'점 배열',serpentine:'보드 지그재그'};
 const EPS = 1e-10;
@@ -14,7 +16,7 @@ const sum = values => values.reduce((s,v)=>s+v,0);
 const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
 
 export function defaultDesign() {
-  return {name:'C · 배치 탐색',width:50,height:50,pcbThickness:1.2,pcbK:12,coverT:25,timK:4,airK:0.04,viscosity:100,dose:750,grid:2,steps:40,beadWidth:3,maxBeadHeight:3.5,dispenseSpeed:8,coverHeight:2.5,chips:[
+  return {name:'C · 배치 탐색',width:50,height:50,pcbThickness:1.2,pcbK:12,coverT:25,timK:4,contactR:0,airK:0.04,viscosity:100,dose:750,grid:2,steps:40,beadWidth:3,maxBeadHeight:3.5,dispenseSpeed:8,coverHeight:2.5,chips:[
     {id:'U1',x:18,y:18,width:14,height:14,power:6,gap:0.7},
     {id:'U2',x:5,y:6,width:8,height:10,power:1.5,gap:1},
     {id:'U3',x:36,y:33,width:8,height:10,power:1.5,gap:0.5}
@@ -25,6 +27,7 @@ export function validateDesign(d) {
   if (!d || typeof d!=='object' || Array.isArray(d)) return {valid:false,errors:['설계 객체가 필요합니다.'],warnings};
   const positive=['width','height','pcbThickness','pcbK','timK','airK','viscosity','grid','beadWidth','maxBeadHeight','dispenseSpeed','coverHeight'];
   for(const key of positive) if(!Number.isFinite(d[key]) || d[key]<=0) errors.push(`${key}: 0보다 큰 유한한 숫자가 필요합니다.`);
+  if(d.contactR!==undefined&&(!Number.isFinite(d.contactR)||d.contactR<0||d.contactR>1000)) errors.push('contactR: 양면 합산 유효 접촉 열저항은 0~1000 cm²·K/W의 유한한 숫자여야 합니다.');
   if(!Number.isFinite(d.coverT)||d.coverT < -273.15||d.coverT>2000) errors.push('coverT: 절대영도 이상, 2000°C 이하의 온도가 필요합니다.');
   if(!Number.isFinite(d.dose)||d.dose<0||d.dose>1e7) errors.push('dose: 0 이상 10⁷ mm³ 이하의 도포량이 필요합니다.');
   if(!Number.isInteger(d.steps)||d.steps<1||d.steps>100) errors.push('steps: 1~100의 정수가 필요합니다.');
@@ -120,7 +123,11 @@ function solveThermal(d,g,fill,regions,heat,powerScale){
   const b=Float64Array.from(heat,x=>x*powerScale);
   for(let i=0;i<n;i++){
     const keff=1/(fill[i]/d.timK+(1-fill[i])/d.airK);
-    let gt=0;for(const r of regions[i])gt+=r.area*1e-6*keff/(r.gap*.001);top[i]=gt;
+    // R'' = gap/k_eff + R''c,1 + R''c,2. 1 cm² K/W = 1e-4 m² K/W.
+    // This prescribed constant is applied to each equivalent column; it is
+    // not a pressure law or a resolved chip/package multilayer model.
+    const contactSI=d.contactR*1e-4;
+    let gt=0;for(const r of regions[i])gt+=r.area*1e-6/(r.gap*.001/keff+contactSI);top[i]=gt;
     const x=i%nx,y=Math.floor(i/nx);diag[i]=gt+(x>0?gx:0)+(x<nx-1?gx:0)+(y>0?gy:0)+(y<ny-1?gy:0);
   }
   const apply=(x,out)=>{for(let i=0;i<n;i++){const ix=i%nx,iy=Math.floor(i/nx);out[i]=diag[i]*x[i]-(ix>0?gx*x[i-1]:0)-(ix<nx-1?gx*x[i+1]:0)-(iy>0?gy*x[i-nx]:0)-(iy<ny-1?gy*x[i+nx]:0);}};
@@ -138,7 +145,7 @@ function solveThermal(d,g,fill,regions,heat,powerScale){
 function sumSquares(a){let s=0;for(const x of a)s+=x*x;return s;}
 export function simulate(design,options={}){
   if(!options||typeof options!=='object'||Array.isArray(options))throw new RangeError('계산 옵션 객체가 필요합니다.');
-  const start=globalThis.performance?.now?.()??Date.now(),d=clone(design),o=clone(options),valid=validateDesign(d);if(!valid.valid)throw new RangeError(valid.errors.join('\n'));validateOptions(d,o);
+  const start=globalThis.performance?.now?.()??Date.now(),d=clone(design),o=clone(options),valid=validateDesign(d);if(!valid.valid)throw new RangeError(valid.errors.join('\n'));validateOptions(d,o);d.contactR??=0;
   const dose=o.dose??d.dose,pattern=o.pattern??'chip-lines',nx=Math.ceil(d.width/d.grid),ny=Math.ceil(d.height/d.grid),dx=d.width/nx,dy=d.height/ny,area=dx*dy,n=nx*ny,grid={nx,ny,dx,dy},paths=makePaths(d,{...o,pattern});
   const pathLength=sum(paths.map(s=>Math.hypot(s.x2-s.x1,s.y2-s.y1)||d.beadWidth)),beadHeight=dose/(Math.max(EPS,pathLength*d.beadWidth));
   const gaps=new Array(n),heat=new Array(n).fill(0),regions=new Array(n),chipAreas=d.chips.map(()=>new Array(n).fill(0));const dg=o.gapDelta??0;
@@ -164,7 +171,7 @@ export function simulate(design,options={}){
   const retained=sum(flow.retainedMap),overflow=flow.overflow;
   return {id:o.id??`${pattern}-v${o.variant??0}-${dose}`,pattern,label:o.label??LABELS[pattern],dose,inputs:{design:d,options:{...o,pattern,dose,variant:o.variant??0,offsetX:o.offsetX??0,offsetY:o.offsetY??0,gapDelta:o.gapDelta??0,powerScale:o.powerScale??1,steps:o.steps??d.steps}},grid,paths,initial,fill,temperature:thermal.temperature,gaps,chipMetrics,
     metrics:{maxT:Math.max(...thermal.temperature),minCoverage:Math.min(...chipMetrics.map(c=>c.coverage)),overflow,retained,massError:Math.abs(dose-retained-overflow)/Math.max(1,dose),thermalResidual:thermal.residual,energyError:thermal.energyError,pathLength,dispenseTime:pathLength/d.dispenseSpeed,beadHeight,manufacturable:beadHeight<=d.maxBeadHeight+EPS,thermalIterations:thermal.iterations,thermalConverged:thermal.residual<1e-8,totalPower:thermal.totalPower},
-    model:{name:'체적 보존형 용량 재분배 + PCB 2D 정상 열전도',version:MODEL_VERSION,coverageThreshold:.99,thermalMixing:'두께 방향 TIM/air 직렬 가정',warnings:valid.warnings,limitations:['원본 TIMLab 엔진의 복제본이 아닌 독립 재구현입니다.','압력·압착력·점도 의존 유동·표면장력·밀폐기체 압축은 계산하지 않습니다.','점도는 기록용이며 도포 속도는 예상 작업시간에만 반영됩니다.','정상 열전도: 등가 PCB, 일정 커버 온도, 측면·바닥 단열, 접촉 열저항 0.','셀 내 동일 충전율 및 두께 방향 TIM/air 직렬 열저항을 가정합니다.','칩 온도는 격자 PCB 표면의 추정값이며 실측 접합온도가 아닙니다.','도포량을 보드 내부 격자에 정규화하며, 노즐 궤적의 보드 밖 직접 토출은 모델링하지 않습니다.','최근접 용량 재분배에서 격자·처리 순서에 따른 편향이 있을 수 있습니다.']},elapsedMs:(globalThis.performance?.now?.()??Date.now())-start};
+    model:{name:'체적 보존형 용량 재분배 + PCB 2D 정상 열전도',version:MODEL_VERSION,contactResistance:{value:d.contactR,unit:'cm²·K/W',scope:'양면 합산·면적 비저항·모든 등가 열경로에 일정 적용'},coverageThreshold:.99,thermalMixing:'두께 방향 TIM/air 직렬 가정',warnings:valid.warnings,limitations:['원본 TIMLab 엔진의 복제본이 아닌 독립 재구현입니다.','압력·압착력·점도 의존 유동·표면장력·밀폐기체 압축은 계산하지 않습니다.','점도는 기록용이며 도포 속도는 예상 작업시간에만 반영됩니다.','정상 열전도: 등가 PCB, 일정 커버 온도, 측면·바닥 단열, 선택한 양면 합산 유효 접촉 열저항을 적용합니다.','유효 접촉 열저항은 공간적으로 일정한 입력값이며 온도·압력·표면 거칠기 의존성과 접촉 역학은 풀지 않습니다.','셀 내 동일 충전율 및 두께 방향 TIM/air 직렬 열저항을 가정합니다.','칩 온도는 격자 PCB 표면의 추정값이며 실측 접합온도가 아닙니다.','도포량을 보드 내부 격자에 정규화하며, 노즐 궤적의 보드 밖 직접 토출은 모델링하지 않습니다.','최근접 용량 재분배에서 격자·처리 순서에 따른 편향이 있을 수 있습니다.']},elapsedMs:(globalThis.performance?.now?.()??Date.now())-start};
 }
 export function generateCandidates(design,count=12){
   const valid=validateDesign(design);if(!valid.valid)throw new RangeError(valid.errors.join('\n'));

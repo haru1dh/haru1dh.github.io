@@ -67,3 +67,53 @@ test('candidate IDs are unique and a viable default dose is available',()=>{
   const results=candidates.map(c=>simulate(d,c));assert.ok(results.some(r=>r.metrics.manufacturable&&r.metrics.minCoverage>=95));
   assert.ok(results.every(r=>r.metrics.massError<1e-9&&r.metrics.energyError<1e-8));assert.ok(MODEL_VERSION);
 });
+
+
+test('uniform film with prescribed contact resistance matches SI analytical units',()=>{
+  const d=uniformDesign();d.contactR=.8;
+  const r=simulate(d,{pattern:'serpentine'}),area=d.width*d.height*1e-6;
+  const expected=d.coverT+2*(.001/d.timK+d.contactR*1e-4)/area;
+  assert.ok(r.fill.every(a=>a>1-1e-10));
+  for(const t of r.temperature)close(t,expected,1e-7);
+  const without=simulate({...d,contactR:0},{pattern:'serpentine'});
+  close(r.metrics.maxT-without.metrics.maxT,2*.8*1e-4/area,1e-7);
+  assert.equal(r.inputs.design.contactR,.8);
+  assert.equal(r.model.contactResistance.value,.8);
+  assert.ok(r.metrics.energyError<1e-9);
+});
+test('high bulk conductivity retains a positive prescribed contact-resistance floor',()=>{
+  const d=uniformDesign();d.contactR=2;
+  const lowerK=simulate(d,{pattern:'serpentine'});
+  d.timK=1e9;
+  const higherK=simulate(d,{pattern:'serpentine'});
+  const floor=2*d.contactR*1e-4/(d.width*d.height*1e-6);
+  assert.ok(higherK.metrics.maxT<lowerK.metrics.maxT);
+  assert.ok(higherK.metrics.maxT-d.coverT>=floor-1e-9);
+  close(higherK.metrics.maxT-d.coverT,floor,1e-6);
+});
+test('changing contact resistance leaves Pattern, Flow and mass balance unchanged',()=>{
+  const d=defaultDesign(),a=simulate(d,{pattern:'dots'});
+  d.contactR=.65;
+  const b=simulate(d,{pattern:'dots'});
+  assert.deepEqual(a.initial,b.initial);
+  assert.deepEqual(a.fill,b.fill);
+  assert.deepEqual(a.gaps,b.gaps);
+  assert.equal(a.metrics.retained,b.metrics.retained);
+  assert.equal(a.metrics.overflow,b.metrics.overflow);
+  assert.equal(a.metrics.massError,b.metrics.massError);
+  assert.ok(b.metrics.maxT>a.metrics.maxT);
+});
+test('legacy designs default to zero contact resistance and invalid contact inputs fail',()=>{
+  const legacy=defaultDesign();delete legacy.contactR;
+  assert.equal(validateDesign(legacy).valid,true);
+  const result=simulate(legacy),explicit=simulate({...legacy,contactR:0});
+  assert.deepEqual(result.temperature,explicit.temperature);
+  assert.equal(result.inputs.design.contactR,0);
+  assert.equal(Object.hasOwn(legacy,'contactR'),false);
+  for(const contactR of [-1,NaN,Infinity,null,'0.5',1000.01]){
+    const d={...legacy,contactR};
+    assert.equal(validateDesign(d).valid,false);
+    assert.throws(()=>simulate(d),RangeError);
+  }
+  assert.equal(validateDesign({...legacy,contactR:1000}).valid,true);
+});

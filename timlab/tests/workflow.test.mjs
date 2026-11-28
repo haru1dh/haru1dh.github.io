@@ -18,7 +18,7 @@ function setup(){
  let code=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');code=code.replace(/^import[^;]+;/,'const {defaultDesign,validateDesign:engineValidate,simulate,generateCandidates}=globalThis.__engine;').replaceAll('import.meta.url',JSON.stringify(new URL('../dist/app.js',import.meta.url).href));
  code+='\nglobalThis.hooks={runCandidates,runSearch,runTolerance,choose,buildBundle,reportMarkdown,switchPreset,applyField,getState:()=>({design,selected,candidates,searchResults,toleranceResults,searchContext,toleranceContext})};';
  vm.runInContext(code,context);
- return {h:context.hooks,e:elements};
+ return {h:context.hooks,e:elements,bridge:context.window.TIMLab};
 }
 test('workflow keeps selected search dose through nine tolerance cases and export',async()=>{
  const {h,e}=setup();await h.runCandidates();let state=h.getState();assert.equal(state.candidates.length,8);assert.ok(state.selected);assert.equal(state.selected.dose,750);
@@ -33,4 +33,16 @@ test('editing design invalidates results and rejects invalid geometry',async()=>
 });
 test('a single selected pattern produces three distinct density variants',async()=>{
  const {h,e}=setup();e.get('pattern-select').value='cross';await h.runCandidates();const rows=h.getState().candidates;assert.equal(rows.length,3);assert.deepEqual([...new Set(rows.map(r=>r.runOptions.variant))],[0,1,2]);assert.ok(rows.every(r=>r.pattern==='cross'));
+});
+
+test('material provenance, measured contact and power estimates reach design exports',async()=>{
+ const {h,e,bridge}=setup();await h.runCandidates();
+ bridge.applyMaterial({k:4,contactR:.2,metadata:{kind:'user-declared-measured-fit',name:'Measured TIM',source_url:'https://example.org/experiment'}});
+ assert.equal(h.getState().candidates.length,0);assert.equal(h.getState().design.contactR,.2);
+ assert.equal(h.getState().design.propertySources.contactR.kind,'user-declared-measured-fit');
+ e.get('timK').value='5';h.applyField(e.get('timK'),'timK');
+ assert.equal(h.getState().design.propertySources.timK.kind,'manual');assert.equal(h.getState().design.propertySources.contactR.kind,'user-declared-measured-fit');
+ bridge.applyPower(6.1,{kind:'educational-estimate'});assert.equal(h.getState().design.chips[0].power,6.1);assert.equal(h.getState().design.chips[0].powerProvenance.kind,'educational-estimate');
+ bridge.recordResearch('measurement',{test:'recorded'});assert.equal(h.buildBundle().materialsStudy.measurement.test,'recorded');assert.match(h.reportMarkdown(),/양면 합산 유효 접촉저항/);
+ e.get('viewer-mode').onclick();assert.throws(()=>bridge.applyMaterial({k:3,metadata:{kind:'manual'}}));
 });
