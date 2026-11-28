@@ -1,0 +1,7 @@
+.git
+.openai
+__pycache__
+.venv
+node_modules
+tests
+*.tar.gz
