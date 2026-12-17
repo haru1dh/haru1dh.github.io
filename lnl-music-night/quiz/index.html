@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#17382e">
+  <title>Music Night in Agorium · 노래 전주 퀴즈</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317382e'/%3E%3Cpath d='M32 9c2 15 8 21 23 23-15 2-21 8-23 23-2-15-8-21-23-23 15-2 21-8 23-23Z' fill='%23f4d58e'/%3E%3C/svg%3E">
+  <style>
+    :root{--paper:#faf5e8;--field:#efe5cb;--ink:#182e26;--green:#17382e;--green2:#245243;--gold:#88601f;--brass:#d8bf81;--muted:#565c4f;--line:#cbbb91;--white:#fffaf0;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color-scheme:light}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;background:#17382e;color:var(--ink);font-family:var(--sans);word-break:keep-all}
+    button{font:inherit;cursor:pointer;touch-action:manipulation}
+    button:focus-visible{outline:3px solid #c4892d;outline-offset:5px}
+    .wrap{width:min(100%,1260px);margin:auto;padding:clamp(12px,2.7vw,38px)}
+    .ticket{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 5%,#fff9e9 0,transparent 60%),var(--paper);box-shadow:0 16px 56px #081c1590;border:1px solid var(--brass);border-radius:20px;padding:clamp(18px,3.05vw,45px)}
+    .ticket::before{position:absolute;inset:7px;pointer-events:none;border:1px solid #cfbb88;border-radius:14px;content:""}
+    .top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .mark{display:flex;align-items:center;gap:10px;font-size:.83rem;font-weight:850;letter-spacing:.08em}
+    .mark-icon{width:24px;height:24px;color:var(--gold)}
+    .utility{border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:transparent;color:var(--ink);font-size:.84rem;font-weight:750;white-space:nowrap}
+    .utility:hover,.sub:hover{background:#e8ddbd}
+    .mast{position:relative;text-align:center;padding:clamp(17px,2.9vh,35px) 0 clamp(15px,2.4vh,30px)}
+    .mast .small{font-size:clamp(.66rem,1.1vw,.85rem);font-weight:850;letter-spacing:.23em;color:var(--gold);margin:0 0 8px}
+    h1{font:700 clamp(2rem,5.15vw,4.45rem)/.98 var(--serif);letter-spacing:-.055em;margin:0;text-wrap:balance}
+    h1 em{font-weight:400;color:var(--gold);white-space:nowrap}
+    .ornament{position:absolute;top:31%;width:clamp(22px,6vw,84px);height:auto;color:#a37b33;opacity:.72;pointer-events:none}
+    .left-ornament{left:3%}.right-ornament{right:3%;transform:scaleX(-1)}
+    .rounds{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 auto 13px;max-width:760px}
+    .round{padding:8px 5px;min-height:42px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:800;font-size:clamp(.76rem,1.4vw,.95rem);white-space:nowrap;transition:background .16s,color .16s}
+    .round:hover{background:#e9dfc5}
+    .round[aria-current="step"]{background:var(--green);color:var(--white);border-color:var(--green)}
+    .round b{margin-right:4px;font-variant-numeric:tabular-nums}
+    .round.is-solved:not([aria-current]){background:#e6e8d8}
+    .stage{display:grid;position:relative;align-items:center;min-height:clamp(380px,53vh,560px);isolation:isolate;overflow:hidden;border:1px solid #bda66d;border-radius:16px;padding:clamp(17px,3.1vw,38px);text-align:center;background:radial-gradient(ellipse at 50% 0,#fffaee,transparent 74%),#f5ecd6}
+    .stage[data-mode=guess]{background:radial-gradient(ellipse at 50% 10%,#386653,transparent 90%),var(--green);color:var(--white)}
+    .stage[data-mode=answer]{background:radial-gradient(ellipse at 50% 14%,#fffdf4,#f0e5c7 90%)}
+    .stage::before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid #cab68199;border-radius:10px;pointer-events:none}
+    .panel{min-width:0;width:100%;margin:auto;animation:arrive .33s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes arrive{from{opacity:0;transform:scale(.955) translateY(5px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .eyebrow{margin:0 0 12px;font-size:clamp(.68rem,1.3vw,.93rem);font-weight:850;letter-spacing:.19em;color:var(--gold);font-variant-numeric:tabular-nums}
+    .stage[data-mode=guess] .eyebrow{color:#ffdda0}
+    h2{margin:0;font-size:clamp(1.72rem,4.6vw,3.85rem);letter-spacing:-.065em;line-height:1.13;text-wrap:balance}
+    h2:focus{outline:none}
+    .lead{color:var(--muted);margin:12px auto 0;font-size:clamp(1rem,1.8vw,1.3rem);line-height:1.45;font-weight:650}
+    .stage[data-mode=guess] .lead{color:#f6ead0}
+    .choices{margin:clamp(19px,3.8vh,32px) auto 0;max-width:760px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1.6vw,16px)}
+    .choice{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;min-height:clamp(105px,17vh,150px);border:1px solid #b79a58;border-radius:12px;background:linear-gradient(#fffaf0,#f4e6c4);color:var(--green);box-shadow:0 4px 0 #bdab7d45;transition:transform .16s,background .16s,box-shadow .16s}
+    .choice:hover{transform:translateY(-3px);box-shadow:0 6px 0 #bdab7d70;background:#fffaf1}
+    .choice:active{transform:translateY(1px)}
+    .choice strong{font:700 clamp(2.5rem,6vw,4.75rem)/.86 var(--serif);letter-spacing:-.065em}
+    .choice strong span{font:800 clamp(.88rem,1.85vw,1.3rem) var(--sans);letter-spacing:-.06em;margin-left:4px}
+    .choice small{font-size:clamp(.8rem,1.4vw,1rem);font-weight:800}
+    .actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;margin:clamp(16px,3vh,27px) 0 0}
+    .cta,.sub{border:1px solid var(--line);border-radius:999px;padding:10px 17px;min-height:45px;color:var(--ink);background:#fffaf092;font-size:clamp(.86rem,1.55vw,1rem);font-weight:850;transition:background .18s,transform .18s}
+    .cta{background:var(--green);border-color:var(--green);color:var(--white)}
+    .cta:hover{background:var(--green2)}
+    .stage[data-mode=guess] .cta{background:#fae0a8;border-color:#fae0a8;color:#17382e}
+    .stage[data-mode=guess] .cta:hover{background:#fff1cb}
+    .stage[data-mode=guess] .sub{background:#17382e84;border-color:#d5c99d99;color:#fff7e3}
+    .stage[data-mode=guess] .sub:hover{background:#142f27}
+    .transport{max-width:430px;margin:clamp(15px,3vh,27px) auto 0}
+    .meter{height:6px;border-radius:10px;background:#fff8de42;overflow:hidden}
+    .meter span{display:block;height:100%;width:100%;border-radius:inherit;background:#ffdc8e;transform:scaleX(0);transform-origin:left}
+    .status{min-height:1.35em;font-size:.89rem;line-height:1.35;color:#f5e2b9;margin:8px 0 0;font-weight:750}
+    .answer-title{font-size:clamp(1.95rem,5.15vw,4.6rem);overflow-wrap:anywhere}
+    .artist{margin:15px auto 0;font-size:clamp(1.15rem,2.65vw,2.15rem);font-weight:850;color:var(--gold);text-wrap:balance}
+    .finish-icon{font-size:3rem;color:var(--gold);line-height:1}
+    .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0 0;color:var(--muted);font-size:.82rem;font-weight:750}
+    .keys{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    kbd{font:750 .75rem var(--sans);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink);background:#fff8e7}
+    .notice{margin:14px auto 0;color:#752b22;font-weight:800}
+    @media(max-width:650px){.ornament{display:none}.stage{min-height:375px}.mark{font-size:.73rem}.mark-icon{width:20px}.round b{margin:0}.round .round-label{display:none}.foot{justify-content:center}.keys{display:none}.mast h1 em{display:block;margin-top:3px}.choice{gap:5px}.eyebrow{margin-bottom:9px}}
+    @media (max-height:750px) and (min-width:651px){.wrap{padding-top:12px;padding-bottom:12px}.ticket{padding-top:16px;padding-bottom:16px}.stage{min-height:370px}.mast{padding-top:16px;padding-bottom:15px}.foot{padding-top:9px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="ticket">
+      <header class="top">
+        <div class="mark"><svg class="mark-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 0C17.5 10.4 21.6 14.5 32 16c-10.4 1.5-14.5 5.6-16 16C14.5 21.6 10.4 17.5 0 16 10.4 14.5 14.5 10.4 16 0Z"/></svg> LnL · 관객 참여 이벤트</div>
+        <button class="utility" id="fullscreen" type="button">전체 화면</button>
+      </header>
+      <section class="mast" aria-label="행사명">
+        <svg class="ornament left-ornament" viewBox="0 0 100 45" aria-hidden="true"><path d="M3 35C31 36 50 23 77 10M18 34C25 27 26 22 27 19M31 31C39 28 44 32 51 34M41 26C45 21 45 16 46 12M54 20C61 19 65 22 72 23M66 14C70 10 70 6 71 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M90 16c.7 5 2.6 7 7 7.5-4.4.7-6.3 2.6-7 7.5-.6-4.9-2.6-6.8-7-7.5 4.4-.5 6.4-2.5 7-7.5Z" fill="currentColor"/></svg>
+        <p class="small">WINTER LIVE · INTRO QUIZ</p>
+        <h1>Music Night <em>in Agorium</em></h1>
+        <svg class="ornament right-ornament" viewBox="0 0 100 45" aria-hidden="true"><path d="M3 35C31 36 50 23 77 10M18 34C25 27 26 22 27 19M31 31C39 28 44 32 51 34M41 26C45 21 45 16 46 12M54 20C61 19 65 22 72 23M66 14C70 10 70 6 71 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M90 16c.7 5 2.6 7 7 7.5-4.4.7-6.3 2.6-7 7.5-.6-4.9-2.6-6.8-7-7.5 4.4-.5 6.4-2.5 7-7.5Z" fill="currentColor"/></svg>
+      </section>
+      <nav class="rounds" id="rounds" aria-label="문제 선택"></nav>
+      <section class="stage" id="stage" data-mode="choose" aria-label="퀴즈 화면"></section>
+      <footer class="foot">
+        <span>2026.12.18 · 관악사 920동 아고리움</span>
+        <span class="keys"><span><kbd>1</kbd> <kbd>3</kbd> <kbd>5</kbd> 재생</span><span><kbd>Esc</kbd> 듣기 선택</span></span>
+      </footer>
+      <noscript><p>노래 퀴즈를 실행하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+    </main>
+  </div>
+  <script>
+    'use strict';
+    const songs = [
+      ['toxic till the end', 'ROSÉ (로제)'],
+      ['Next Level', 'aespa (에스파)'],
+      ['한숨', '이하이'],
+      ['Santa Tell Me', 'Ariana Grande'],
+      ['Ling Ling', '검정치마']
+    ];
+    const stage = document.getElementById('stage');
+    const roundNav = document.getElementById('rounds');
+    const full = document.getElementById('fullscreen');
+    const display = (n) => String(n).padStart(2, '0');
+    const lengths = [1, 3, 5];
+    const solved = new Set();
+    let round = 0, mode = 'choose', seconds = 1;
+    let activeAudio = null, activeToken = 0, frame = 0;
+
+    function updateRounds() {
+      [...roundNav.children].forEach((button, i) => {
+        if (round === i && mode !== 'finish') button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+        button.classList.toggle('is-solved', solved.has(i));
+        button.setAttribute('aria-label', `문제 ${i + 1}${solved.has(i) ? ', 정답 공개 완료' : ''}`);
+      });
+    }
+    songs.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'round';
+      b.dataset.round = i;
+      b.innerHTML = `<b>${display(i + 1)}</b> <span class="round-label">문제</span>`;
+      roundNav.append(b);
+    });
+
+    function stopAudio() {
+      activeToken++;
+      cancelAnimationFrame(frame);
+      if (activeAudio) {
+        activeAudio.pause();
+        activeAudio.removeAttribute('src');
+        activeAudio.load();
+        activeAudio = null;
+      }
+    }
+    function render(next, focus = true) {
+      mode = next;
+      stage.dataset.mode = mode;
+      updateRounds();
+      const number = `ROUND ${display(round + 1)} / ${display(songs.length)}`;
+      if (mode === 'choose') {
+        stage.innerHTML = `<div class="panel">
+          <p class="eyebrow">${number} · 전주 퀴즈</p>
+          <h2 tabindex="-1">전주를 듣고 맞혀보세요!</h2>
+          <p class="lead">정답을 아는 분은 손을 번쩍 들어주세요.</p>
+          <div class="choices">${lengths.map(n => `<button type="button" class="choice" data-play="${n}" aria-label="${n}초 듣기"><strong>${n}<span>초</span></strong><small>▶ 듣기</small></button>`).join('')}</div>
+          <div class="actions"><button type="button" class="sub" data-action="reveal">정답 공개</button></div>
+        </div>`;
+      } else if (mode === 'guess') {
+        stage.innerHTML = `<div class="panel">
+          <p class="eyebrow">${number} · ${seconds}초 듣기</p>
+          <h2 tabindex="-1">이 노래는 무엇일까요?</h2>
+          <p class="lead">제목과 가수를 맞히고, 한 소절 이어 불러주세요!</p>
+          <div class="transport"><div class="meter" aria-hidden="true"><span id="progress"></span></div><p class="status" id="status" role="status">재생 준비 중</p></div>
+          <div class="actions">
+            <button type="button" class="sub" data-action="back">포기 · 듣기 선택으로</button>
+            <button type="button" class="sub" data-action="replay">${seconds}초 다시 듣기</button>
+            <button type="button" class="cta" data-action="reveal">정답 공개</button>
+          </div>
+        </div>`;
+      } else if (mode === 'answer') {
+        stage.innerHTML = `<div class="panel">
+          <p class="eyebrow">${number} · 정답</p>
+          <h2 class="answer-title" id="answer-title" tabindex="-1"></h2>
+          <p class="artist" id="answer-artist"></p>
+          <div class="actions">
+            <button type="button" class="sub" data-action="back">듣기 선택으로</button>
+            <button type="button" class="cta" data-action="next">${round + 1 < songs.length ? '다음 문제 →' : '퀴즈 마치기'}</button>
+          </div>
+        </div>`;
+        document.getElementById('answer-title').textContent = songs[round][0];
+        document.getElementById('answer-artist').textContent = songs[round][1];
+      } else {
+        stage.innerHTML = `<div class="panel">
+          <div class="finish-icon" aria-hidden="true">✦</div>
+          <p class="eyebrow">MUSIC NIGHT · INTRO QUIZ</p>
+          <h2 tabindex="-1">함께해 주셔서 감사합니다!</h2>
+          <p class="lead">노래 퀴즈가 끝났습니다.</p>
+          <div class="actions"><button type="button" class="cta" data-action="restart">처음부터 다시</button></div>
+        </div>`;
+      }
+      if (focus) stage.querySelector('h2')?.focus({preventScroll:true});
+    }
+
+    function play(n) {
+      if (!lengths.includes(n)) return;
+      stopAudio();
+      seconds = n;
+      render('guess');
+      const id = `q${display(round + 1)}-${seconds}.m4a`;
+      const audio = new Audio('./audio/' + id);
+      activeAudio = audio;
+      const token = activeToken;
+      const status = document.getElementById('status');
+      const progress = document.getElementById('progress');
+      const current = () => token === activeToken && mode === 'guess';
+      function tick() {
+        if (!current() || audio.paused || audio.ended) return;
+        progress.style.transform = `scaleX(${Math.min(1,audio.currentTime / n)})`;
+        frame = requestAnimationFrame(tick);
+      }
+      function failed() {
+        if (!current()) return;
+        cancelAnimationFrame(frame);
+        status.textContent = '재생하지 못했어요. 다시 듣기를 눌러주세요.';
+      }
+      audio.addEventListener('playing', () => {
+        if (!current()) return;
+        status.textContent = `${n}초 전주 재생 중`;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(tick);
+      });
+      audio.addEventListener('ended', () => {
+        if (!current()) return;
+        cancelAnimationFrame(frame);
+        progress.style.transform = 'scaleX(1)';
+        status.textContent = '재생 끝 · 정답을 아는 분은 손을 들어주세요!';
+      });
+      audio.addEventListener('error', failed);
+      audio.play().catch(failed);
+    }
+
+    roundNav.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-round]');
+      if (!button) return;
+      stopAudio();
+      round = Number(button.dataset.round);
+      render('choose');
+    });
+    stage.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.play) return play(Number(button.dataset.play));
+      switch (button.dataset.action) {
+        case 'back': stopAudio(); render('choose'); break;
+        case 'replay': play(seconds); break;
+        case 'reveal': stopAudio(); solved.add(round); render('answer'); break;
+        case 'next':
+          if (round + 1 < songs.length) { round++; render('choose'); }
+          else render('finish');
+          break;
+        case 'restart': round = 0; solved.clear(); render('choose'); break;
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (mode === 'choose' && lengths.includes(Number(event.key))) {
+        event.preventDefault();
+        play(Number(event.key));
+      } else if (event.key === 'Escape' && (mode === 'guess' || mode === 'answer')) {
+        event.preventDefault();
+        stopAudio(); render('choose');
+      }
+    });
+    if (!document.fullscreenEnabled) full.hidden = true;
+    full.addEventListener('click', () => {
+      const action = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      action?.catch(() => { full.textContent = 'F11로 전체 화면'; });
+    });
+    document.addEventListener('fullscreenchange', () => {
+      full.textContent = document.fullscreenElement ? '전체 화면 종료' : '전체 화면';
+    });
+    window.addEventListener('pagehide', stopAudio);
+    render('choose', false);
+  </script>
+</body>
+</html>
