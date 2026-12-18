@@ -89,8 +89,7 @@ h1,h2 {margin:7px 0 0;line-height:1.16;letter-spacing:-.052em;text-wrap:balance}
 .result-icon {position:absolute;top:17px;right:17px;font-size:clamp(1.45rem,4.5vw,3.25rem)}
 .spin-button {display:flex;width:100%;justify-content:center;margin:12px 0;font-size:clamp(1.02rem,2vw,1.25rem);min-height:50px}
 .odds {list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0;padding:0}
-.odds li {background:#f1e9d4;border:1px solid #d6c8a6;border-radius:8px;display:grid;grid-template-columns:9px 1fr min-content;align-items:center;gap:6px;padding:8px 9px;font-size:.86rem;font-weight:740}
-.odds b {font-size:.92rem;font-variant-numeric:tabular-nums}
+.odds li {background:#f1e9d4;border:1px solid #d6c8a6;border-radius:8px;display:grid;grid-template-columns:9px 1fr;align-items:center;gap:6px;padding:8px 9px;font-size:.86rem;font-weight:740}
 .swatch {width:8px;height:8px;border-radius:50%}
 @keyframes show-card {from {opacity:.6;transform:scale(.98)}to {opacity:1;transform:scale(1)}}
 @media(max-width:660px) {
@@ -109,7 +108,6 @@ h1,h2 {margin:7px 0 0;line-height:1.16;letter-spacing:-.052em;text-wrap:balance}
 @media(max-width:360px) {
   .top-actions {gap:6px}
   .odds li {gap:5px;padding:7px 6px;font-size:.79rem}
-  .odds b {font-size:.79rem}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important}

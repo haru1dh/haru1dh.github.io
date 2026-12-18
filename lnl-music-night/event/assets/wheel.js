@@ -43,9 +43,7 @@
     swatch.setAttribute('aria-hidden','true');
     const name = document.createElement('span');
     name.textContent = segment.id === 'miss' ? '꽝' : `${segment.icon} ${segment.label}`;
-    const pct = document.createElement('b');
-    pct.textContent = `${segment.weight}%`;
-    item.append(swatch,name,pct);
+    item.append(swatch,name);
     odds.appendChild(item);
   }
   node('circle',{cx:240,cy:240,r:235,fill:'none',stroke:'#e0bc6b','stroke-width':5});
