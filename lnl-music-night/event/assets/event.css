@@ -120,6 +120,15 @@ h1,h2 {margin:7px 0 0;line-height:1.16;letter-spacing:-.052em;text-wrap:balance}
 .stock b {font-size:.88rem;font-variant-numeric:tabular-nums;color:var(--ink)}
 .stock .stock-changed {border-top-color:#9c6e29;background:#f7ebce}
 .stock [data-empty=true] b {color:#935455}
+.inventory-reset {margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.button-reset {border-color:#b58580;color:#852f36;background:#fff3e9}
+.button-reset:hover:not(:disabled) {background:#f7e1d6}
+.reset-confirmation {margin-top:8px;padding:9px 10px;border:1px solid #dbc0a4;border-radius:8px;background:#fff4e5}
+.reset-confirmation p,.reset-status {font-size:.82rem;line-height:1.5}
+.reset-confirmation p {margin:0 0 8px}
+.reset-actions {display:flex;gap:6px;justify-content:flex-end}
+.reset-status {color:var(--muted);margin:7px 0 0}
+.reset-status:empty {display:none}
 @keyframes show-card {from {opacity:.6;transform:scale(.98)}to {opacity:1;transform:scale(1)}}
 @media(max-width:660px) {
   .portal .page-heading {padding-top:20px}

@@ -13,6 +13,8 @@
   const pin = get('inventory-pin'), pinConfirm = get('inventory-pin-confirm');
   const pinConfirmField = get('pin-confirm-field'), unlockInventory = get('unlock-inventory');
   const pinHelp = get('pin-help'), pinError = get('pin-error'), inventoryPanel = get('inventory-panel');
+  const resetStock = get('reset-stock'), resetConfirm = get('reset-confirmation');
+  const cancelReset = get('cancel-reset'), confirmReset = get('confirm-reset'), resetStatus = get('reset-status');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const NS = 'http://www.w3.org/2000/svg';
   const stockKey = 'lnl-agorium-2026-prize-stock-v1';
@@ -61,6 +63,10 @@
   async function pinDigest(salt, value) {
     return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`${salt}:${value}`))));
   }
+  function showResetConfirmation(show) {
+    resetConfirm.hidden = !show;
+    resetStock.setAttribute('aria-expanded',String(show));
+  }
   function clearInventoryDialog() {
     inventoryEpoch++;
     inventoryUnlocked = false;
@@ -70,6 +76,8 @@
     unlockInventory.disabled = false;
     inventory.replaceChildren();
     inventoryPanel.hidden = true;
+    showResetConfirmation(false);
+    resetStatus.textContent = '';
   }
   inventoryButton.addEventListener('click', () => {
     if (inventoryDialog.open) return;
@@ -134,6 +142,39 @@
       if (epoch === inventoryEpoch) pinBusy = unlockInventory.disabled = false;
     }
   });
+  resetStock.addEventListener('click', () => {
+    if (!inventoryUnlocked || !inventoryDialog.open || busy) return;
+    resetStatus.textContent = '';
+    showResetConfirmation(true);
+    cancelReset.focus();
+  });
+  cancelReset.addEventListener('click', () => {
+    if (busy) return;
+    showResetConfirmation(false);
+    resetStock.focus();
+  });
+  confirmReset.addEventListener('click', async () => {
+    if (!inventoryUnlocked || !inventoryDialog.open || resetConfirm.hidden || busy) return;
+    const epoch = inventoryEpoch;
+    busy = true; syncControls();
+    resetStatus.textContent = '';
+    try {
+      state = await withInventoryLock(() => saveState(freshState()));
+      current = 0;
+      setFace(availableSegments(state.stock));
+      paint(current);
+      ready(); renderInventory(); message();
+      if (epoch === inventoryEpoch) {
+        showResetConfirmation(false);
+        resetStatus.textContent = '재고를 초기화했어요. 운영하려면 시작을 다시 눌러 주세요.';
+      }
+    } catch {
+      if (epoch === inventoryEpoch) resetStatus.textContent = '재고를 저장할 수 없어 초기화하지 않았어요.';
+    } finally {
+      busy = false; syncControls();
+      if (epoch === inventoryEpoch && resetConfirm.hidden) resetStock.focus();
+    }
+  });
 
   function svgNode(tag, attrs, text) {
     const element = document.createElementNS(NS, tag);
@@ -192,6 +233,7 @@
     start.hidden = state.started;
     start.disabled = busy || !readable || state.started;
     spin.disabled = hub.disabled = busy || ended;
+    resetStock.disabled = cancelReset.disabled = confirmReset.disabled = busy;
     spin.classList.toggle('button-practice',!state.started);
     spin.classList.toggle('button-dark',state.started);
     spin.textContent = ended ? '경품 소진' : state.started ? '돌림판 돌리기 ↻' : '연습으로 돌리기 ↻';
@@ -267,6 +309,7 @@
       }
       setFace(availableSegments(state.stock));
       renderInventory(live && prize.id !== 'miss' ? prize.id : null);
+      if (live && !state.started) { current = 0; paint(current); ready(); }
       busy = false; syncControls();
     }
     if (changed && !reduce.matches) setTimeout(unlock,950);
@@ -331,7 +374,7 @@
       message('이 브라우저에서 재고를 불러올 수 없어요. 연습만 할 수 있습니다.');
     }
     setFace(availableSegments(state.stock)); renderInventory(); syncControls();
-    if (!state.started || !state.last) { ready(); return; }
+    if (!state.started || !state.last) { current = 0; paint(current); ready(); return; }
     const last = prizes.find(p => p.id === state.last);
     const wedge = segments.find(p => p.id === last.id);
     if (wedge) { current = mod360(-wedge.center); paint(current); }

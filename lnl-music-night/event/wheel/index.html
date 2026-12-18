@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#15372e">
   <meta name="robots" content="noindex, nofollow">
   <title>경품 돌림판 · Music Night in Agorium</title>
-  <link rel="stylesheet" href="../assets/event.css?v=stock-2">
+  <link rel="stylesheet" href="../assets/event.css?v=stock-3">
   <script src="../assets/core.js?v=stock-1" defer></script>
-  <script src="../assets/wheel.js?v=stock-2" defer></script>
+  <script src="../assets/wheel.js?v=stock-3" defer></script>
 </head>
 <body class="wheel-page">
   <main class="ticket">
@@ -71,6 +71,17 @@
     <section id="inventory-panel" class="inventory" aria-labelledby="stock-title" hidden>
       <h3 id="stock-title">남은 경품</h3>
       <ul id="stock" class="stock" aria-label="경품 재고"></ul>
+      <div class="inventory-reset">
+        <button id="reset-stock" class="button button-small button-reset" type="button" aria-controls="reset-confirmation" aria-expanded="false">재고 초기화</button>
+        <div id="reset-confirmation" class="reset-confirmation" hidden>
+          <p>재고를 눈오리 20개, 머플러 2개, 쿠키 세트 1개로 되돌리고 연습 모드로 돌아갈까요?</p>
+          <div class="reset-actions">
+            <button id="cancel-reset" class="button button-small" type="button">취소</button>
+            <button id="confirm-reset" class="button button-small button-reset" type="button">초기화 확인</button>
+          </div>
+        </div>
+        <p id="reset-status" class="reset-status" role="status"></p>
+      </div>
     </section>
   </dialog>
 </body>
