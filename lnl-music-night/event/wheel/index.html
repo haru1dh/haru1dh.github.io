@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15372e">
+  <meta name="robots" content="noindex, nofollow">
+  <title>경품 돌림판 · Music Night in Agorium</title>
+  <link rel="stylesheet" href="../assets/event.css">
+  <script src="../assets/core.js" defer></script>
+  <script src="../assets/wheel.js" defer></script>
+</head>
+<body class="wheel-page">
+  <main class="ticket">
+    <div class="masthead">
+      <span class="brand"><span class="star" aria-hidden="true">✦</span> LnL · 1층 이벤트</span>
+      <span class="top-actions"><a class="text-link" href="../">QR 안내로</a><button id="fullscreen" class="button button-small" type="button" hidden>전체 화면</button></span>
+    </div>
+    <header class="page-heading">
+      <p class="kicker">MUSIC NIGHT IN AGORIUM</p>
+      <h1 class="wheel-title">경품 돌림판</h1>
+    </header>
+    <div class="wheel-grid">
+      <section class="wheel-arena" aria-label="돌림판">
+        <div class="wheel-assembly">
+          <div class="pointer" aria-hidden="true"><div></div></div>
+          <div class="wheel-ring">
+            <svg id="wheel-dial" viewBox="0 0 480 480" aria-hidden="true" focusable="false"></svg>
+          </div>
+          <button id="spin-hub" class="wheel-hub" type="button" aria-label="돌림판 돌리기" disabled><span aria-hidden="true">✦</span></button>
+        </div>
+      </section>
+      <section class="wheel-controls" aria-labelledby="result-title">
+        <div class="result-box" id="result-box" role="status" aria-atomic="true">
+          <p class="tag" id="result-kicker">LUCKY SPIN · READY</p>
+          <span id="result-icon" class="result-icon" aria-hidden="true" hidden></span>
+          <h2 id="result-title">돌림판을 돌려 보세요!</h2>
+          <p id="result-copy">미션 완료를 확인한 뒤 진행자가 눌러 주세요.</p>
+        </div>
+        <button id="spin" class="button button-dark spin-button" type="button" disabled>돌림판 돌리기 <span aria-hidden="true">↻</span></button>
+        <ul id="odds" class="odds" aria-label="경품별 당첨 확률"></ul>
+        <noscript><p>돌림판을 실행하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+      </section>
+    </div>
+    <footer class="footer"><span>Music Night in Agorium</span><span>1층 미션 인증 경품 이벤트</span></footer>
+  </main>
+</body>
+</html>
