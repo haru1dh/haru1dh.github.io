@@ -13,5 +13,30 @@
     "id": "food",
     "title": "푸드 부스 방문",
     "description": "푸드 부스의 메뉴를 살펴보고 가장 먹어 보고 싶은 메뉴 하나를 진행자에게 알려 주세요."
+  },
+  {
+    "id": "guitar-pick-photo",
+    "title": "기타 피크 한 컷",
+    "description": "뮤직나이트 기념 기타 피크의 문양이 보이게 사진을 찍어 진행자에게 보여 주세요."
+  },
+  {
+    "id": "bassist-shoes-photo",
+    "title": "베이스 연주자의 무대 신발",
+    "description": "공연이 끝난 뒤 베이스 연주자에게 부탁해 신발만 나오게 사진을 찍고, 진행자에게 보여 주세요."
+  },
+  {
+    "id": "stage-instrument-photo",
+    "title": "무대 위 악기 찾기",
+    "description": "관객석에서 기타, 베이스, 드럼, 건반 중 하나를 찍고, 어떤 악기인지 진행자에게 알려 주세요."
+  },
+  {
+    "id": "live-song-title",
+    "title": "방금 들은 곡은?",
+    "description": "오늘 무대에서 들은 곡 하나의 제목을 진행자에게 알려 주세요."
+  },
+  {
+    "id": "live-music-highlight",
+    "title": "오늘의 무대 한 장면",
+    "description": "기타 솔로, 드럼 연주, 합창의 화음처럼 인상 깊었던 순간을 골라 무엇이 좋았는지 진행자에게 한마디로 알려 주세요."
   }
 ]
