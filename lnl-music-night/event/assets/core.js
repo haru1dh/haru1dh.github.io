@@ -2,9 +2,9 @@
   'use strict';
   const prizes = Object.freeze([
     {id:'miss', label:'꽝', icon:'✦', weight:50, color:'#245444', ink:'#fff8e8', wheelMark:'꽝'},
-    {id:'duck', label:'눈오리', icon:'🦆', weight:40, color:'#ebc775', ink:'#382713', wheelMark:'🦆'},
-    {id:'scarf', label:'머플러', icon:'🧣', weight:7, color:'#8d373b', ink:'#fff8eb', wheelMark:'🧣'},
-    {id:'cookie', label:'쿠키 세트', icon:'🍪', weight:3, color:'#585074', ink:'#fff8eb', wheelMark:'🍪'}
+    {id:'duck', label:'눈오리', icon:'🦆', weight:40, initial:20, color:'#ebc775', ink:'#382713', wheelMark:'🦆'},
+    {id:'scarf', label:'머플러', icon:'🧣', weight:7, initial:2, color:'#8d373b', ink:'#fff8eb', wheelMark:'🧣'},
+    {id:'cookie', label:'쿠키 세트', icon:'🍪', weight:3, initial:1, color:'#585074', ink:'#fff8eb', wheelMark:'🍪'}
   ].map(Object.freeze));
 
   function randomBelow(max, getRandom = (buffer) => root.crypto.getRandomValues(buffer)) {
@@ -15,17 +15,32 @@
     return sample[0] % max;
   }
 
-  let last = 0;
-  const segments = Object.freeze(prizes.map(prize => {
-    const start = last;
-    last += prize.weight;
-    return Object.freeze({...prize, start, end:last, from:start*3.6, to:last*3.6, center:(start+last)*1.8});
-  }));
-  if (last !== 100) throw new RangeError('Wheel weights must total 100');
+  const initialStock = Object.freeze(Object.fromEntries(
+    prizes.filter(p => p.initial !== undefined).map(p => [p.id, p.initial])
+  ));
+  function availableSegments(stock = initialStock) {
+    const active = prizes.filter(p => p.id === 'miss' || stock[p.id] > 0);
+    const total = active.reduce((sum,p) => sum + p.weight, 0);
+    const degrees = value => 360*value/total;
+    let last = 0;
+    return Object.freeze(active.map(prize => {
+      const start = last;
+      last += prize.weight;
+      return Object.freeze({...prize,start,end:last,from:degrees(start),to:degrees(last),center:degrees((start+last)/2)});
+    }));
+  }
+  const segments = availableSegments();
+  if (segments.at(-1).end !== 100) throw new RangeError('Initial wheel weights must total 100');
 
-  function prizeFor(roll) {
-    if (!Number.isInteger(roll) || roll < 0 || roll >= 100) throw new RangeError('Invalid spin');
-    return segments.find(s => roll < s.end);
+  function prizeFor(roll, active = segments) {
+    if (!Number.isInteger(roll) || roll < 0 || roll >= active.at(-1).end) throw new RangeError('Invalid spin');
+    return active.find(s => roll < s.end);
+  }
+  function subtractPrize(stock, prize) {
+    if (prize.id === 'miss') return {...stock};
+    const n = stock[prize.id];
+    if (!Number.isInteger(n) || n < 1) throw new RangeError('Prize is out of stock');
+    return {...stock, [prize.id]:n-1};
   }
   const mod360 = value => ((value % 360) + 360) % 360;
   function stopAngle(current, segment, rotations = 6) {
@@ -49,7 +64,7 @@
     if (!active.length) throw new Error('No active missions');
     return active;
   }
-  const api = {segments, randomBelow, prizeFor, mod360, stopAngle, easeOut, missionList};
+  const api = {prizes, initialStock, segments, availableSegments, randomBelow, prizeFor, subtractPrize, mod360, stopAngle, easeOut, missionList};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.LnlEvent = api;
 })(globalThis);

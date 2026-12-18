@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#15372e">
   <meta name="robots" content="noindex, nofollow">
   <title>경품 돌림판 · Music Night in Agorium</title>
-  <link rel="stylesheet" href="../assets/event.css">
-  <script src="../assets/core.js" defer></script>
-  <script src="../assets/wheel.js" defer></script>
+  <link rel="stylesheet" href="../assets/event.css?v=stock-1">
+  <script src="../assets/core.js?v=stock-1" defer></script>
+  <script src="../assets/wheel.js?v=stock-1" defer></script>
 </head>
 <body class="wheel-page">
   <main class="ticket">
@@ -32,13 +32,24 @@
       </section>
       <section class="wheel-controls" aria-labelledby="result-title">
         <div class="result-box" id="result-box" role="status" aria-atomic="true">
-          <p class="tag" id="result-kicker">LUCKY SPIN · READY</p>
+          <p class="tag" id="result-kicker">LUCKY SPIN · PRACTICE</p>
           <span id="result-icon" class="result-icon" aria-hidden="true" hidden></span>
-          <h2 id="result-title">돌림판을 돌려 보세요!</h2>
-          <p id="result-copy">미션 완료를 확인한 뒤 진행자가 눌러 주세요.</p>
+          <h2 id="result-title">연습 모드</h2>
+          <p id="result-copy">시작을 누르기 전에는 돌려도 재고가 줄지 않아요.</p>
         </div>
-        <button id="spin" class="button button-dark spin-button" type="button" disabled>돌림판 돌리기 <span aria-hidden="true">↻</span></button>
+        <div class="wheel-actions">
+          <button id="start" class="button button-dark" type="button" disabled>시작</button>
+          <button id="spin" class="button button-practice spin-button" type="button" disabled>연습으로 돌리기 <span aria-hidden="true">↻</span></button>
+        </div>
+        <p id="wheel-notice" class="wheel-notice" role="status" hidden></p>
         <ul id="odds" class="odds" aria-label="경품 목록"></ul>
+        <section class="inventory" aria-labelledby="inventory-title">
+          <div class="inventory-head">
+            <h3 id="inventory-title">남은 경품</h3>
+            <span id="mode-badge" class="mode-badge">연습 · 차감 없음</span>
+          </div>
+          <ul id="stock" class="stock" aria-label="경품 재고"></ul>
+        </section>
         <noscript><p>돌림판을 실행하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
       </section>
     </div>

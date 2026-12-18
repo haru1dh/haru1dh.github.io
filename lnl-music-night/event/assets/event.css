@@ -87,10 +87,26 @@ h1,h2 {margin:7px 0 0;line-height:1.16;letter-spacing:-.052em;text-wrap:balance}
 .result-box[data-prize]:not([data-prize=miss]) {background:#f8e6ae;border-color:#a67b38}
 .result-box[data-prize]:not([data-prize=miss]) h2 {padding-right:33px}
 .result-icon {position:absolute;top:17px;right:17px;font-size:clamp(1.45rem,4.5vw,3.25rem)}
-.spin-button {display:flex;width:100%;justify-content:center;margin:12px 0;font-size:clamp(1.02rem,2vw,1.25rem);min-height:50px}
+.wheel-actions {display:flex;align-items:stretch;gap:8px;margin:12px 0}
+.wheel-actions .button {min-height:48px;font-size:clamp(.92rem,1.6vw,1.09rem)}
+.wheel-actions #start {min-width:84px}
+.spin-button {display:flex;flex:1;justify-content:center}
+.button-practice {border-color:#b9a779;background:#fffbf0;color:var(--green)}
+.button-practice:hover:not(:disabled) {background:#eee4ca}
+.wheel-notice {color:#8c2c35;background:#fff0e7;border:1px solid #dbc2aa;border-radius:8px;padding:8px 10px;line-height:1.4;font-size:.83rem}
 .odds {list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0;padding:0}
 .odds li {background:#f1e9d4;border:1px solid #d6c8a6;border-radius:8px;display:grid;grid-template-columns:9px 1fr;align-items:center;gap:6px;padding:8px 9px;font-size:.86rem;font-weight:740}
 .swatch {width:8px;height:8px;border-radius:50%}
+.inventory {margin-top:13px;padding:10px 11px 11px;border:1px solid var(--line);border-radius:10px;background:#fff8e8}
+.inventory-head {display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:7px}
+.inventory-head h3 {margin:0;font-size:.87rem;letter-spacing:-.033em}
+.mode-badge {font-size:.71rem;font-weight:850;border-radius:999px;background:#efe2bf;color:#64491c;padding:3px 7px;white-space:nowrap}
+.mode-badge[data-live=true] {background:#dfeddf;color:#23513f}
+.stock {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;list-style:none;margin:0;padding:0}
+.stock li {display:grid;gap:2px;border-top:1px solid #d9c9a2;padding:6px 2px 0;color:var(--muted);font-size:.75rem;font-weight:740;overflow-wrap:anywhere}
+.stock b {font-size:.88rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stock .stock-changed {border-top-color:#9c6e29;background:#f7ebce}
+.stock [data-empty=true] b {color:#935455}
 @keyframes show-card {from {opacity:.6;transform:scale(.98)}to {opacity:1;transform:scale(1)}}
 @media(max-width:660px) {
   .portal .page-heading {padding-top:20px}
@@ -108,6 +124,14 @@ h1,h2 {margin:7px 0 0;line-height:1.16;letter-spacing:-.052em;text-wrap:balance}
 @media(max-width:360px) {
   .top-actions {gap:6px}
   .odds li {gap:5px;padding:7px 6px;font-size:.79rem}
+}
+@media(min-width:661px) and (max-height:830px) {
+  .wheel-page {padding-block:12px}
+  .wheel-page .ticket {padding-block:16px}
+  .wheel-page .page-heading {padding-block:12px}
+  .wheel-arena {padding-block:16px}
+  .wheel-assembly {max-width:clamp(230px,54vh,415px)}
+  .result-box {min-height:122px}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important}
