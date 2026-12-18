@@ -97,9 +97,22 @@ h1,h2 {margin:7px 0 0;line-height:1.16;letter-spacing:-.052em;text-wrap:balance}
 .odds {list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0;padding:0}
 .odds li {background:#f1e9d4;border:1px solid #d6c8a6;border-radius:8px;display:grid;grid-template-columns:9px 1fr;align-items:center;gap:6px;padding:8px 9px;font-size:.86rem;font-weight:740}
 .swatch {width:8px;height:8px;border-radius:50%}
-.inventory {margin-top:13px;padding:10px 11px 11px;border:1px solid var(--line);border-radius:10px;background:#fff8e8}
-.inventory-head {display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:7px}
-.inventory-head h3 {margin:0;font-size:.87rem;letter-spacing:-.033em}
+.wheel-admin-bar {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
+.wheel-admin-bar .button {font-size:.8rem}
+.inventory-dialog {width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:19px 20px 21px;border:1px solid var(--brass);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 18px 55px #0d241c82}
+.inventory-dialog::backdrop {background:#0c241cc7}
+.inventory-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.inventory-head h2 {margin:0;font-size:1.35rem}
+.inventory-form {display:grid;gap:8px;margin-top:11px}
+.inventory-form p {margin:0 0 4px;color:var(--muted);font-size:.89rem;line-height:1.55}
+.inventory-form label {display:block;font-weight:750;font-size:.86rem}
+.inventory-form > div label {margin-bottom:6px}
+.inventory-form input {display:block;width:100%;min-height:42px;border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:var(--light);color:var(--ink);font:inherit}
+.inventory-form .button {margin-top:5px}
+.pin-error {margin:9px 0 0;color:#8c2c35;font-size:.85rem;font-weight:740;line-height:1.5}
+.pin-error:empty {display:none}
+.inventory {margin-top:13px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff8e8}
+.inventory h3 {margin:0 0 9px;font-size:.95rem}
 .mode-badge {font-size:.71rem;font-weight:850;border-radius:999px;background:#efe2bf;color:#64491c;padding:3px 7px;white-space:nowrap}
 .mode-badge[data-live=true] {background:#dfeddf;color:#23513f}
 .stock {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;list-style:none;margin:0;padding:0}

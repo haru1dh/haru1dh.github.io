@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#15372e">
   <meta name="robots" content="noindex, nofollow">
   <title>경품 돌림판 · Music Night in Agorium</title>
-  <link rel="stylesheet" href="../assets/event.css?v=stock-1">
+  <link rel="stylesheet" href="../assets/event.css?v=stock-2">
   <script src="../assets/core.js?v=stock-1" defer></script>
-  <script src="../assets/wheel.js?v=stock-1" defer></script>
+  <script src="../assets/wheel.js?v=stock-2" defer></script>
 </head>
 <body class="wheel-page">
   <main class="ticket">
@@ -43,17 +43,35 @@
         </div>
         <p id="wheel-notice" class="wheel-notice" role="status" hidden></p>
         <ul id="odds" class="odds" aria-label="경품 목록"></ul>
-        <section class="inventory" aria-labelledby="inventory-title">
-          <div class="inventory-head">
-            <h3 id="inventory-title">남은 경품</h3>
-            <span id="mode-badge" class="mode-badge">연습 · 차감 없음</span>
-          </div>
-          <ul id="stock" class="stock" aria-label="경품 재고"></ul>
-        </section>
+        <div class="wheel-admin-bar">
+          <span id="mode-badge" class="mode-badge">연습 · 차감 없음</span>
+          <button id="open-inventory" class="button button-small" type="button" aria-haspopup="dialog" disabled>관리자 재고</button>
+        </div>
         <noscript><p>돌림판을 실행하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
       </section>
     </div>
     <footer class="footer"><span>Music Night in Agorium</span><span>1층 미션 인증 경품 이벤트</span></footer>
   </main>
+  <dialog id="inventory-dialog" class="inventory-dialog" aria-labelledby="inventory-title">
+    <header class="inventory-head">
+      <h2 id="inventory-title">관리자 재고</h2>
+      <button id="close-inventory" class="button button-small" type="button">닫기</button>
+    </header>
+    <form id="inventory-form" class="inventory-form">
+      <p id="pin-help">이 브라우저에서 설정한 관리자 PIN을 입력해 주세요.</p>
+      <label for="inventory-pin">관리자 PIN</label>
+      <input type="password" id="inventory-pin" inputmode="numeric" autocomplete="off" required pattern="[0-9]{4,8}" minlength="4" maxlength="8">
+      <div id="pin-confirm-field" hidden>
+        <label for="inventory-pin-confirm">PIN 확인</label>
+        <input type="password" id="inventory-pin-confirm" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" minlength="4" maxlength="8">
+      </div>
+      <button id="unlock-inventory" class="button button-dark" type="submit">재고 보기</button>
+    </form>
+    <p id="pin-error" class="pin-error" role="status"></p>
+    <section id="inventory-panel" class="inventory" aria-labelledby="stock-title" hidden>
+      <h3 id="stock-title">남은 경품</h3>
+      <ul id="stock" class="stock" aria-label="경품 재고"></ul>
+    </section>
+  </dialog>
 </body>
 </html>

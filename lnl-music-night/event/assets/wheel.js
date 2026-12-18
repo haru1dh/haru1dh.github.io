@@ -8,14 +8,21 @@
   const status = get('result-kicker'), copy = get('result-copy'), icon = get('result-icon');
   const legend = get('odds'), inventory = get('stock'), badge = get('mode-badge');
   const notice = get('wheel-notice'), full = get('fullscreen');
+  const inventoryButton = get('open-inventory'), inventoryDialog = get('inventory-dialog');
+  const closeInventory = get('close-inventory'), inventoryForm = get('inventory-form');
+  const pin = get('inventory-pin'), pinConfirm = get('inventory-pin-confirm');
+  const pinConfirmField = get('pin-confirm-field'), unlockInventory = get('unlock-inventory');
+  const pinHelp = get('pin-help'), pinError = get('pin-error'), inventoryPanel = get('inventory-panel');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const NS = 'http://www.w3.org/2000/svg';
   const stockKey = 'lnl-agorium-2026-prize-stock-v1';
+  const pinKey = 'lnl-agorium-2026-inventory-pin-v1';
   const prizeItems = prizes.filter(p => p.initial !== undefined);
   const freshState = () => ({version:1,started:false,stock:{...initialStock},last:null});
   let state = freshState();
   let segments = availableSegments();
   let current = 0, busy = false, readable = true, faceKey = '';
+  let inventoryUnlocked = false, inventoryEpoch = 0, pinBusy = false;
 
   function readState() {
     const raw = localStorage.getItem(stockKey);
@@ -41,6 +48,92 @@
     notice.textContent = text;
     notice.hidden = !text;
   }
+  function pinRecord() {
+    const raw = localStorage.getItem(pinKey);
+    if (raw === null) return null;
+    const row = JSON.parse(raw);
+    if (!/^[0-9a-f]{32}$/.test(row?.salt ?? '') || !/^[0-9a-f]{64}$/.test(row?.digest ?? '')) {
+      throw new Error('Invalid PIN');
+    }
+    return row;
+  }
+  const hex = bytes => Array.from(bytes, value => value.toString(16).padStart(2,'0')).join('');
+  async function pinDigest(salt, value) {
+    return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`${salt}:${value}`))));
+  }
+  function clearInventoryDialog() {
+    inventoryEpoch++;
+    inventoryUnlocked = false;
+    pinBusy = false;
+    pin.value = pinConfirm.value = '';
+    pinError.textContent = '';
+    unlockInventory.disabled = false;
+    inventory.replaceChildren();
+    inventoryPanel.hidden = true;
+  }
+  inventoryButton.addEventListener('click', () => {
+    if (inventoryDialog.open) return;
+    clearInventoryDialog();
+    try {
+      if (!readable || !crypto.subtle) throw new Error('PIN unavailable');
+      const setup = pinRecord() === null;
+      inventoryForm.hidden = false;
+      pinConfirmField.hidden = !setup;
+      pinConfirm.disabled = !setup;
+      pinConfirm.required = setup;
+      pinHelp.textContent = setup ? '처음 열었어요. 이 브라우저에서 사용할 숫자 PIN(4–8자리)을 정해 주세요.' :
+        '이 브라우저에서 설정한 관리자 PIN을 입력해 주세요.';
+      unlockInventory.textContent = setup ? 'PIN 설정하고 재고 보기' : '재고 보기';
+    } catch {
+      inventoryForm.hidden = true;
+      pinError.textContent = '이 브라우저에서 재고를 열 수 없어요. 저장 설정을 확인해 주세요.';
+    }
+    inventoryDialog.showModal();
+  });
+  closeInventory.addEventListener('click', () => inventoryDialog.close());
+  inventoryDialog.addEventListener('close', clearInventoryDialog);
+  inventoryForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (pinBusy || !inventoryDialog.open || inventoryForm.hidden) return;
+    const value = pin.value, confirmation = pinConfirm.value;
+    if (!/^[0-9]{4,8}$/.test(value)) {
+      pinError.textContent = 'PIN은 숫자 4–8자리로 입력해 주세요.';
+      return;
+    }
+    const epoch = inventoryEpoch;
+    pinBusy = unlockInventory.disabled = true;
+    pinError.textContent = '';
+    try {
+      const result = await withInventoryLock(async () => {
+        const record = pinRecord();
+        if (record) {
+          return await pinDigest(record.salt,value) === record.digest ? 'ok' : 'wrong';
+        }
+        if (value !== confirmation) return 'mismatch';
+        const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+        const digest = await pinDigest(salt,value);
+        localStorage.setItem(pinKey,JSON.stringify({salt,digest}));
+        return 'ok';
+      });
+      if (epoch !== inventoryEpoch || !inventoryDialog.open) return;
+      if (result !== 'ok') {
+        pinError.textContent = result === 'wrong' ? 'PIN이 맞지 않아요.' : 'PIN과 확인 입력이 일치하지 않아요.';
+        pin.select();
+        return;
+      }
+      if (!busy) state = readState();
+      inventoryUnlocked = true;
+      pin.value = pinConfirm.value = '';
+      inventoryForm.hidden = true;
+      inventoryPanel.hidden = false;
+      renderInventory();
+      closeInventory.focus();
+    } catch {
+      if (epoch === inventoryEpoch) pinError.textContent = 'PIN을 확인할 수 없어요. 저장 설정을 확인해 주세요.';
+    } finally {
+      if (epoch === inventoryEpoch) pinBusy = unlockInventory.disabled = false;
+    }
+  });
 
   function svgNode(tag, attrs, text) {
     const element = document.createElementNS(NS, tag);
@@ -105,9 +198,10 @@
     hub.setAttribute('aria-label',state.started ? '돌림판 돌리기' : '연습으로 돌리기');
   }
   function renderInventory(changed = null) {
-    inventory.replaceChildren();
     badge.dataset.live = String(state.started);
     badge.textContent = soldOut() ? '운영 · 경품 소진' : state.started ? '운영 · 차감 중' : '연습 · 차감 없음';
+    inventory.replaceChildren();
+    if (!inventoryUnlocked || !inventoryDialog.open) return;
     for (const p of prizeItems) {
       const row = document.createElement('li');
       const name = document.createElement('span');
@@ -139,9 +233,7 @@
       prize.id === 'miss' ? 'LUCKY SPIN · RESULT' : 'LUCKY SPIN · WINNER';
     label.textContent = prize.id === 'miss' ? '꽝' : `${prize.label} 당첨!`;
     copy.textContent = !live ? '연습 결과예요. 재고를 차감하지 않았어요.' :
-      prize.id === 'miss' ? '참여해 주셔서 감사합니다!' :
-      state.stock[prize.id] === 0 ? '재고 1개 차감 · 이 경품은 모두 소진됐어요.' :
-      `재고 1개 차감 · ${state.stock[prize.id]}개 남았어요.`;
+      prize.id === 'miss' ? '참여해 주셔서 감사합니다!' : '진행자가 당첨 경품을 드립니다.';
   }
 
   start.addEventListener('click', async () => {
@@ -246,6 +338,7 @@
     showResult(last,true);
   }
   loadSavedView();
+  inventoryButton.disabled = false;
   window.addEventListener('storage',e => {
     if (e.key === stockKey && !busy) loadSavedView();
   });
